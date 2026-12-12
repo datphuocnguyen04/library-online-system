@@ -49,6 +49,7 @@ next-env.d.ts
 # database dumps (contain user emails, password hashes, OTP codes)
 *.sql
 !migrations/**/*.sql
+!schema.sql
 *.dump
 
 # stray empty file
