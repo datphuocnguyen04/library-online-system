@@ -40,7 +40,7 @@ export async function GET(request: Request) {
 
     return NextResponse.json(users);
   } catch (error) {
-    return NextResponse.json({ error: 'Lỗi server' }, { status: 500 });
+    return NextResponse.json({ error: 'Server error' }, { status: 500 });
   }
 }
 
@@ -52,12 +52,12 @@ export async function POST(request: Request) {
     const { name, email, password, role, studentId } = await request.json();
 
     if (!email || !password || !name) {
-      return NextResponse.json({ error: 'Thiếu thông tin bắt buộc' }, { status: 400 });
+      return NextResponse.json({ error: 'Missing required information' }, { status: 400 });
     }
 
     // Kiểm tra email trùng
     const check = await pool.query('SELECT id FROM users WHERE email = $1', [email]);
-    if (check.rows.length > 0) return NextResponse.json({ error: 'Email đã tồn tại!' }, { status: 400 });
+    if (check.rows.length > 0) return NextResponse.json({ error: 'Email already exists!' }, { status: 400 });
 
     // Mã hóa mật khẩu
     const hashedPassword = await bcrypt.hash(password, 10);
@@ -68,9 +68,9 @@ export async function POST(request: Request) {
       VALUES ($1, $2, $3, $4, $5, $6)
     `, [name, email, hashedPassword, role || 'student', studentId || null, avatar]);
 
-    return NextResponse.json({ message: 'Tạo tài khoản thành công!' });
+    return NextResponse.json({ message: 'Account created successfully!' });
   } catch (error) {
     console.error(error);
-    return NextResponse.json({ error: 'Lỗi khi tạo user' }, { status: 500 });
+    return NextResponse.json({ error: 'Failed to create user' }, { status: 500 });
   }
 }

@@ -80,7 +80,7 @@ export default function ManageUsers() {
       
       setIsModalOpen(false);
       fetchUsers(); 
-      alert(editingUser ? 'Cập nhật thành công!' : 'Tạo tài khoản thành công!');
+      alert(editingUser ? 'Updated successfully!' : 'Account created successfully!');
     } catch (error: any) {
       alert(error.message);
     } finally {
@@ -89,7 +89,7 @@ export default function ManageUsers() {
   };
 
   const handleDelete = async (id: string) => {
-    if (!confirm('Bạn có chắc muốn xóa tài khoản này? Hành động này cũng sẽ xóa lịch sử mượn sách.')) return;
+    if (!confirm('Are you sure you want to delete this account? This will also delete its borrowing history.')) return;
     try {
       const res = await fetch(`/api/admin/users/${id}`, { method: 'DELETE' });
       const data = await res.json();

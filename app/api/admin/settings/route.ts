@@ -36,7 +36,7 @@ export async function GET() {
     });
 
   } catch (error) {
-    return NextResponse.json({ error: 'Lỗi server' }, { status: 500 });
+    return NextResponse.json({ error: 'Server error' }, { status: 500 });
   }
 }
 
@@ -55,8 +55,8 @@ export async function PUT(request: Request) {
       [libraryName, finePerDay, maxLoanDays, maintenanceMode]
     );
 
-    return NextResponse.json({ message: 'Cấu hình đã được lưu!' });
+    return NextResponse.json({ message: 'Settings saved!' });
   } catch (error) {
-    return NextResponse.json({ error: 'Lỗi cập nhật' }, { status: 500 });
+    return NextResponse.json({ error: 'Update failed' }, { status: 500 });
   }
 }

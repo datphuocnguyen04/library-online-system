@@ -21,7 +21,7 @@ export async function PUT(request: Request) {
     // 2. So sánh mật khẩu cũ
     const isMatch = await bcrypt.compare(currentPassword, dbPassword);
     if (!isMatch) {
-      return NextResponse.json({ error: 'Mật khẩu hiện tại không đúng!' }, { status: 400 });
+      return NextResponse.json({ error: 'Current password is incorrect!' }, { status: 400 });
     }
 
     // 3. Mã hóa mật khẩu mới
@@ -30,10 +30,10 @@ export async function PUT(request: Request) {
     // 4. Lưu vào DB
     await pool.query('UPDATE users SET password = $1 WHERE id = $2', [hashedPassword, user.id]);
 
-    return NextResponse.json({ message: 'Đổi mật khẩu thành công!' });
+    return NextResponse.json({ message: 'Password changed successfully!' });
 
   } catch (error) {
     console.error('Password Update Error:', error);
-    return NextResponse.json({ error: 'Lỗi server' }, { status: 500 });
+    return NextResponse.json({ error: 'Server error' }, { status: 500 });
   }
 }

@@ -12,7 +12,7 @@ export async function POST(request: Request) {
     const { loanId, reason } = await request.json();
 
     if (!loanId || !reason) {
-      return NextResponse.json({ error: 'Thiếu thông tin' }, { status: 400 });
+      return NextResponse.json({ error: 'Missing information' }, { status: 400 });
     }
 
     // 1. Check quyền sở hữu (User có đúng là người mượn cuốn này không?)
@@ -21,7 +21,7 @@ export async function POST(request: Request) {
         [loanId, user.id]
     );
     if (checkLoan.rows.length === 0) {
-        return NextResponse.json({ error: 'Dữ liệu không hợp lệ' }, { status: 403 });
+        return NextResponse.json({ error: 'Invalid data' }, { status: 403 });
     }
 
     // 2. Check spam (Chưa xử lý cái cũ thì không gửi cái mới)
@@ -30,7 +30,7 @@ export async function POST(request: Request) {
         [loanId]
     );
     if (checkExist.rows.length > 0) {
-        return NextResponse.json({ error: 'Báo cáo đang chờ xử lý, vui lòng đợi.' }, { status: 400 });
+        return NextResponse.json({ error: 'A report is already pending, please wait.' }, { status: 400 });
     }
 
     // 3. Insert (Lưu cả user_id vào để tiện truy vấn sau này)
@@ -39,10 +39,10 @@ export async function POST(request: Request) {
       [user.id, loanId, reason]
     );
 
-    return NextResponse.json({ message: 'Gửi báo cáo thành công!' });
+    return NextResponse.json({ message: 'Report submitted successfully!' });
 
   } catch (error) {
     console.error('Report Error:', error);
-    return NextResponse.json({ error: 'Lỗi server' }, { status: 500 });
+    return NextResponse.json({ error: 'Server error' }, { status: 500 });
   }
 }

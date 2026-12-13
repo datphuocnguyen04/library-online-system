@@ -50,7 +50,7 @@ export default function LoginPage() {
       const data = await res.json();
 
       if (!res.ok) {
-        throw new Error(data.error || 'Đăng nhập thất bại');
+        throw new Error(data.error || 'Login failed');
       }
 
       setSuccess(true);

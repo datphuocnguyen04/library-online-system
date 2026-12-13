@@ -84,7 +84,7 @@ export default function ManageLoans() {
   };
 
   const handleReturnBook = async (id: string, fine: number) => {
-    const confirmMsg = fine > 0 ? `Thu phí phạt $${fine}?` : "Xác nhận trả sách?";
+    const confirmMsg = fine > 0 ? `Collect a fine of $${fine}?` : "Confirm book return?";
     if (!confirm(confirmMsg)) return;
     
     setProcessingId(id);
@@ -102,7 +102,7 @@ export default function ManageLoans() {
   };
 
   const handleCancelReservation = async (id: string) => {
-      if(!confirm("Hủy yêu cầu đặt sách này?")) return;
+      if(!confirm("Cancel this reservation?")) return;
       setProcessingId(id);
       try {
           const res = await fetch('/api/admin/reservations/cancel', {

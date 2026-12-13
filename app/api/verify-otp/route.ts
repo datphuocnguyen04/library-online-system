@@ -13,7 +13,7 @@ export async function POST(req: NextRequest) {
 
     if (user.rowCount === 0) {
       return NextResponse.json(
-        { error: "Email không tồn tại" },
+        { error: "Email does not exist" },
         { status: 404 }
       );
     }
@@ -33,7 +33,7 @@ export async function POST(req: NextRequest) {
 
     if (validate.rowCount === 0) {
       return NextResponse.json(
-        { error: "OTP sai hoặc hết hạn" },
+        { error: "OTP is incorrect or has expired" },
         { status: 400 }
       );
     }
@@ -44,10 +44,10 @@ export async function POST(req: NextRequest) {
       [validate.rows[0].id]
     );
 
-    return NextResponse.json({ message: "OTP hợp lệ", resetToken: createResetToken(userId) });
+    return NextResponse.json({ message: "OTP is valid", resetToken: createResetToken(userId) });
 
   } catch (err) {
     console.error(err);
-    return NextResponse.json({ error: "Server lỗi" }, { status: 500 });
+    return NextResponse.json({ error: "Server error" }, { status: 500 });
   }
 }

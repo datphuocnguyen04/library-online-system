@@ -66,7 +66,7 @@ export default function AdminDashboard() {
       const data = await res.json();
       setStats(data);
     } catch (error) {
-      console.error("Lỗi tải thống kê:", error);
+      console.error("Failed to load statistics:", error);
     } finally {
       setLoading(false);
     }

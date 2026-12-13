@@ -39,6 +39,6 @@ export async function GET() {
     return NextResponse.json(loans);
 
   } catch (error) {
-    return NextResponse.json({ error: 'Lỗi server' }, { status: 500 });
+    return NextResponse.json({ error: 'Server error' }, { status: 500 });
   }
 }

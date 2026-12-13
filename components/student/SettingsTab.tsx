@@ -77,7 +77,7 @@ export default function SettingsTab({ user }: { user: any }) {
         if (file) {
             // Giới hạn file < 2MB
             if (file.size > 2 * 1024 * 1024) {
-                showToast("File quá lớn! Vui lòng chọn ảnh dưới 2MB.", 'error');
+                showToast("File is too large! Please choose an image under 2MB.", 'error');
                 return;
             }
 

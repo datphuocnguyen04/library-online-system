@@ -48,17 +48,17 @@ export async function PUT(request: Request) {
 
       // Check pass cũ
       if (!await bcrypt.compare(currentPassword, dbPass)) {
-        return NextResponse.json({ error: 'Mật khẩu hiện tại không đúng' }, { status: 400 });
+        return NextResponse.json({ error: 'Current password is incorrect' }, { status: 400 });
       }
 
       // Hash pass mới
       const hashed = await bcrypt.hash(newPassword, 10);
       await pool.query('UPDATE users SET password = $1 WHERE id = $2', [hashed, admin.id]);
 
-      return NextResponse.json({ message: 'Đổi mật khẩu thành công!' });
+      return NextResponse.json({ message: 'Password changed successfully!' });
     }
 
   } catch (error) {
-    return NextResponse.json({ error: 'Lỗi server' }, { status: 500 });
+    return NextResponse.json({ error: 'Server error' }, { status: 500 });
   }
 }

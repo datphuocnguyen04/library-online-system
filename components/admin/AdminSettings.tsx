@@ -56,7 +56,7 @@ export default function AdminSettings() {
                   });
               }
           } catch (e) { 
-              console.error("Lỗi load settings:", e); 
+              console.error("Failed to load settings:", e); 
           }
       };
 
@@ -71,7 +71,7 @@ export default function AdminSettings() {
     const file = e.target.files?.[0];
     if (file) {
       if (file.size > 2 * 1024 * 1024) {
-        showToast("File quá lớn! Vui lòng chọn ảnh dưới 2MB.", 'error');
+        showToast("File is too large! Please choose an image under 2MB.", 'error');
         return;
       }
 
@@ -97,7 +97,7 @@ export default function AdminSettings() {
       if (!res.ok) throw new Error(data.error);
 
       localStorage.setItem('currentUser', JSON.stringify(data.user));
-      showToast('Thông tin Admin đã được cập nhật!', 'success');
+      showToast('Admin information updated!', 'success');
       
       setTimeout(() => window.location.reload(), 1000);
     } catch (err: any) {
@@ -112,7 +112,7 @@ export default function AdminSettings() {
   const handleChangePassword = async (e: React.FormEvent) => {
     e.preventDefault();
     if (password.new !== password.confirm) {
-        showToast('Mật khẩu xác nhận không khớp!', 'error');
+        showToast('Password confirmation does not match!', 'error');
         return;
     }
     setLoading(true);
@@ -125,7 +125,7 @@ export default function AdminSettings() {
       const data = await res.json();
       if (!res.ok) throw new Error(data.error);
 
-      showToast('Đổi mật khẩu thành công!', 'success');
+      showToast('Password changed successfully!', 'success');
       setPassword({ current: '', new: '', confirm: '' });
     } catch (err: any) {
       showToast(err.message, 'error');
@@ -146,11 +146,11 @@ export default function AdminSettings() {
             body: JSON.stringify(systemConfig)
         });
         
-        if (!res.ok) throw new Error('Lỗi lưu cấu hình');
+        if (!res.ok) throw new Error('Failed to save settings');
         
-        showToast('Cấu hình hệ thống đã được lưu vào Database!', 'success');
+        showToast('System settings saved to the database!', 'success');
     } catch (error) {
-        showToast('Không thể lưu cấu hình.', 'error');
+        showToast('Could not save settings.', 'error');
     } finally {
         setLoading(false);
     }

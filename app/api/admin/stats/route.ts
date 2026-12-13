@@ -52,6 +52,6 @@ export async function GET() {
 
   } catch (error) {
     console.error('Admin Stats Error:', error);
-    return NextResponse.json({ error: 'Lỗi server' }, { status: 500 });
+    return NextResponse.json({ error: 'Server error' }, { status: 500 });
   }
 }

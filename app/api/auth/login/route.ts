@@ -10,14 +10,14 @@ export async function POST(request: Request) {
 
     // 1. Validate input
     if (!email || !password) {
-      return NextResponse.json({ error: 'Vui lòng nhập email và mật khẩu' }, { status: 400 });
+      return NextResponse.json({ error: 'Please enter your email and password' }, { status: 400 });
     }
 
     // 2. Query DB
     const result = await pool.query('SELECT * FROM users WHERE email = $1', [email]);
     
     if (result.rows.length === 0) {
-      return NextResponse.json({ error: 'Tài khoản không tồn tại' }, { status: 401 });
+      return NextResponse.json({ error: 'Account does not exist' }, { status: 401 });
     }
 
     const user = result.rows[0];
@@ -25,7 +25,7 @@ export async function POST(request: Request) {
     // 3. Check Password
     const isPasswordValid = await bcrypt.compare(password, user.password);
     if (!isPasswordValid) {
-      return NextResponse.json({ error: 'Mật khẩu không chính xác' }, { status: 401 });
+      return NextResponse.json({ error: 'Incorrect password' }, { status: 401 });
     }
 
     // 4. CHUẨN HÓA DỮ LIỆU (QUAN TRỌNG)
@@ -53,12 +53,12 @@ export async function POST(request: Request) {
 
     // 6. Trả về response
     return NextResponse.json({
-      message: 'Đăng nhập thành công',
+      message: 'Logged in successfully',
       user: safeUser // Frontend sẽ nhận được role đã trim và studentId chuẩn
     });
 
   } catch (error) {
     console.error('Login Error:', error);
-    return NextResponse.json({ error: 'Lỗi hệ thống' }, { status: 500 });
+    return NextResponse.json({ error: 'System error' }, { status: 500 });
   }
 }

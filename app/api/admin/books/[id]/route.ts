@@ -40,7 +40,7 @@ export async function PUT(request: Request, { params }: Props) {
     if (totalCopies < currentBorrowed) {
       return NextResponse.json(
         {
-          error: "Không thể giảm số lượng! Hiện có ${currentBorrowed} cuốn đang được mượn.",
+          error: `Cannot reduce the number of copies! ${currentBorrowed} copies are currently borrowed.`,
           borrowed: currentBorrowed,
         },
         { status: 400 }
@@ -68,10 +68,10 @@ export async function PUT(request: Request, { params }: Props) {
       id,
     ]);
 
-    return NextResponse.json({ message: "Cập nhật thành công!" });
+    return NextResponse.json({ message: "Updated successfully!" });
   } catch (error) {
     console.error(error);
-    return NextResponse.json({ error: "Lỗi cập nhật" }, { status: 500 });
+    return NextResponse.json({ error: "Update failed" }, { status: 500 });
   }
 }
 
@@ -89,15 +89,15 @@ export async function DELETE(request: Request, { params }: Props) {
 
     if (checkLoan.rows.length)
       return NextResponse.json(
-        { error: "Không thể xóa! Sách này đang được mượn." },
+        { error: "Cannot delete! This book is currently borrowed." },
         { status: 400 }
       );
 
     await pool.query("DELETE FROM loans WHERE book_id=$1", [id]);
     await pool.query("DELETE FROM books WHERE id=$1", [id]);
 
-    return NextResponse.json({ message: "Đã xóa sách." });
+    return NextResponse.json({ message: "Book deleted." });
   } catch (error) {
-    return NextResponse.json({ error: "Lỗi khi xóa sách" }, { status: 500 });
+    return NextResponse.json({ error: "Failed to delete book" }, { status: 500 });
   }
 }

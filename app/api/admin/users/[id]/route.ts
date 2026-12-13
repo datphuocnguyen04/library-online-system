@@ -33,10 +33,10 @@ export async function PUT(request: Request, { params }: { params: Promise<{ id: 
     }
 
     await pool.query(sql, values);
-    return NextResponse.json({ message: 'Cập nhật user thành công!' });
+    return NextResponse.json({ message: 'User updated successfully!' });
 
   } catch (error) {
-    return NextResponse.json({ error: 'Lỗi cập nhật' }, { status: 500 });
+    return NextResponse.json({ error: 'Update failed' }, { status: 500 });
   }
 }
 
@@ -54,7 +54,7 @@ export async function DELETE(request: Request, { params }: { params: Promise<{ i
     const currentUser = JSON.parse(cookieStore.get('session_user')?.value || '{}');
     
     if (currentUser.id === id) {
-        return NextResponse.json({ error: 'Không thể tự xóa tài khoản của mình!' }, { status: 400 });
+        return NextResponse.json({ error: 'You cannot delete your own account!' }, { status: 400 });
     }
 
     // Xóa dữ liệu liên quan trước (Foreign Key constraints)
@@ -70,9 +70,9 @@ export async function DELETE(request: Request, { params }: { params: Promise<{ i
     // 4. Cuối cùng mới xóa User
     await pool.query('DELETE FROM users WHERE id = $1', [id]);
 
-    return NextResponse.json({ message: 'Đã xóa tài khoản user và dữ liệu liên quan.' });
+    return NextResponse.json({ message: 'User account and related data deleted.' });
   } catch (error) {
     console.error("Delete User Error:", error);
-    return NextResponse.json({ error: 'Lỗi khi xóa user (Kiểm tra server logs)' }, { status: 500 });
+    return NextResponse.json({ error: 'Failed to delete user (check server logs)' }, { status: 500 });
   }
 }

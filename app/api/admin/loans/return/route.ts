@@ -28,12 +28,12 @@ export async function POST(request: Request) {
         
         if (loanQuery.rows.length === 0) {
             await client.query('ROLLBACK');
-            return NextResponse.json({ error: 'Phiếu mượn không tồn tại' }, { status: 404 });
+            return NextResponse.json({ error: 'Loan record does not exist' }, { status: 404 });
         }
 
         if (loanQuery.rows[0].status === 'RETURNED') {
             await client.query('ROLLBACK');
-            return NextResponse.json({ error: 'Sách này đã được trả rồi!' }, { status: 400 });
+            return NextResponse.json({ error: 'This book has already been returned!' }, { status: 400 });
         }
 
         const bookId = loanQuery.rows[0].book_id;
@@ -52,7 +52,7 @@ export async function POST(request: Request) {
 
         await client.query('COMMIT');
         
-        return NextResponse.json({ message: 'Trả sách thành công! Kho đã được cập nhật.' });
+        return NextResponse.json({ message: 'Book returned successfully! Stock has been updated.' });
 
     } catch (e) {
         await client.query('ROLLBACK');
@@ -64,6 +64,6 @@ export async function POST(request: Request) {
 
   } catch (error) {
     console.error("API Error:", error);
-    return NextResponse.json({ error: 'Lỗi server' }, { status: 500 });
+    return NextResponse.json({ error: 'Server error' }, { status: 500 });
   }
 }

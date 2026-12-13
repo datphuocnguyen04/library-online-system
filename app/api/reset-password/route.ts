@@ -11,13 +11,13 @@ export async function POST(req: NextRequest) {
     const userId = verifyResetToken(resetToken);
     if (!userId) {
       return NextResponse.json(
-        { error: "Phiên đặt lại mật khẩu không hợp lệ hoặc đã hết hạn. Vui lòng yêu cầu mã OTP mới." },
+        { error: "Password reset session is invalid or has expired. Please request a new OTP code." },
         { status: 401 }
       );
     }
 
     if (typeof password !== "string" || password.length < 6) {
-      return NextResponse.json({ error: "Mật khẩu phải có ít nhất 6 ký tự" }, { status: 400 });
+      return NextResponse.json({ error: "Password must be at least 6 characters" }, { status: 400 });
     }
 
     const hashed = await bcrypt.hash(password, 10);
@@ -28,13 +28,13 @@ export async function POST(req: NextRequest) {
     );
 
     if (result.rowCount === 0) {
-      return NextResponse.json({ error: "Email không tồn tại" }, { status: 404 });
+      return NextResponse.json({ error: "Email does not exist" }, { status: 404 });
     }
 
-    return NextResponse.json({ message: "Đổi mật khẩu thành công" });
+    return NextResponse.json({ message: "Password changed successfully" });
 
   } catch (err) {
     console.error(err);
-    return NextResponse.json({ error: "Server lỗi" }, { status: 500 });
+    return NextResponse.json({ error: "Server error" }, { status: 500 });
   }
 }

@@ -36,7 +36,7 @@ export async function GET(request: Request) {
 
     return NextResponse.json(books);
   } catch (error) {
-    return NextResponse.json({ error: 'Lỗi server' }, { status: 500 });
+    return NextResponse.json({ error: 'Server error' }, { status: 500 });
   }
 }
 
@@ -48,7 +48,7 @@ export async function POST(request: Request) {
     const { title, author, category, cover, description, totalCopies } = body; // <--- Nhận description
 
     if (!title || !author || !totalCopies) {
-      return NextResponse.json({ error: 'Thiếu thông tin bắt buộc' }, { status: 400 });
+      return NextResponse.json({ error: 'Missing required information' }, { status: 400 });
     }
 
     const sql = `
@@ -59,9 +59,9 @@ export async function POST(request: Request) {
     
     await pool.query(sql, [title, author, category, cover || null, description || '', totalCopies]);
 
-    return NextResponse.json({ message: 'Thêm sách thành công!' });
+    return NextResponse.json({ message: 'Book added successfully!' });
   } catch (error) {
     console.error(error);
-    return NextResponse.json({ error: 'Lỗi khi thêm sách' }, { status: 500 });
+    return NextResponse.json({ error: 'Failed to add book' }, { status: 500 });
   }
 }

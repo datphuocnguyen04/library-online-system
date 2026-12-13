@@ -42,7 +42,7 @@ export async function POST(request: Request) {
     if (diffDays < 1) {
       client.release();
       return NextResponse.json({
-        error: "Bạn phải mượn ít nhất 1 ngày!"
+        error: "You must borrow a book for at least 1 day!"
       }, { status: 400 });
     }
 
@@ -50,7 +50,7 @@ export async function POST(request: Request) {
     if (diffDays > maxLoanDays) {
       client.release();
       return NextResponse.json({
-        error: `Bạn không thể mượn quá ${maxLoanDays} ngày!`
+        error: `You cannot borrow a book for more than ${maxLoanDays} days!`
       }, { status: 400 });
     }
     try {
@@ -67,7 +67,7 @@ export async function POST(request: Request) {
       if (currentLoans >= 2) {
         await client.query('ROLLBACK');
         return NextResponse.json({
-          error: `Bạn đang mượn ${currentLoans} cuốn sách. Vui lòng trả sách trước khi mượn thêm (tối đa 2 cuốn).`,
+          error: `You are currently borrowing ${currentLoans} books. Please return a book before borrowing more (maximum 2 books).`,
         }, { status: 400 });
       }
 
@@ -95,7 +95,7 @@ export async function POST(request: Request) {
 
         // Trả về đúng thông báo bạn yêu cầu
         return NextResponse.json({
-          error: `Sách này đã có người đặt trước từ ngày ${sDate} đến ngày ${eDate}. Vui lòng chọn khoảng thời gian khác.`
+          error: `This book is already reserved from ${sDate} to ${eDate}. Please choose different dates.`
         }, { status: 400 });
       }
 
@@ -109,7 +109,7 @@ export async function POST(request: Request) {
 
       if (updateBook.rows.length === 0) {
         await client.query('ROLLBACK');
-        return NextResponse.json({ error: 'Sách này hiện đã hết hàng (Out of Stock)!' }, { status: 400 });
+        return NextResponse.json({ error: 'This book is currently out of stock!' }, { status: 400 });
       }
 
       // 5. Tạo phiếu mượn (Insert Loan)
@@ -147,13 +147,13 @@ export async function POST(request: Request) {
     } catch (e) {
       await client.query('ROLLBACK');
       console.error("Transaction Error:", e);
-      return NextResponse.json({ error: 'Lỗi xử lý giao dịch' }, { status: 500 });
+      return NextResponse.json({ error: 'Transaction processing error' }, { status: 500 });
     } finally {
       client.release();
     }
 
   } catch (error) {
     console.error('Borrow Error:', error);
-    return NextResponse.json({ error: 'Lỗi hệ thống' }, { status: 500 });
+    return NextResponse.json({ error: 'System error' }, { status: 500 });
   }
 }

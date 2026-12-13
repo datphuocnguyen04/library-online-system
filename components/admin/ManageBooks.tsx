@@ -60,7 +60,7 @@ export default function ManageBooks() {
     const file = e.target.files?.[0];
     if (file) {
         if (file.size > 2 * 1024 * 1024) {
-            alert("Ảnh quá lớn (Max 2MB)");
+            alert("Image is too large (max 2MB)");
             return;
         }
         const reader = new FileReader();
@@ -88,7 +88,7 @@ export default function ManageBooks() {
           setSearch(data.result);
           
       } catch (error: any) {
-          alert("Không nhận diện được sách. Vui lòng thử lại.");
+          alert("Could not recognize the book. Please try again.");
       } finally {
           setIsAnalyzing(false);
       }
@@ -99,7 +99,7 @@ export default function ManageBooks() {
     const file = e.target.files?.[0];
     if (file) {
       if (file.size > 2 * 1024 * 1024) {
-        alert("File quá lớn! Vui lòng chọn ảnh dưới 2MB.");
+        alert("File is too large! Please choose an image under 2MB.");
         return;
       }
       const reader = new FileReader();
@@ -136,7 +136,7 @@ export default function ManageBooks() {
   try {
     // Không cho để trống Category
     if (!formData.category || formData.category.trim() === "") {
-      alert("Vui lòng chọn Category!"); 
+      alert("Please choose a category!"); 
       setSubmitting(false);
       return;
     }
@@ -149,7 +149,7 @@ export default function ManageBooks() {
 
       if (formData.totalCopies < currentBorrowed) {
         // SỬA: Thêm backtick (`) cho chuỗi alert
-        alert(`Không thể giảm số lượng xuống ${formData.totalCopies}!\nHien co ${currentBorrowed} cuốn đang được mượn.`);
+        alert(`Cannot reduce the number of copies to ${formData.totalCopies}!\n${currentBorrowed} copies are currently borrowed.`);
         setSubmitting(false);
         return;
       }
@@ -169,11 +169,11 @@ export default function ManageBooks() {
 
     const data = await res.json();
 
-    if (!res.ok) throw new Error(data.error || "Lỗi không xác định");
+    if (!res.ok) throw new Error(data.error || "Unknown error");
 
     setIsModalOpen(false);
     fetchBooks();
-    alert(editingBook ? "Cập nhật thành công!" : "Thêm sách thành công!");
+    alert(editingBook ? "Updated successfully!" : "Book added successfully!");
   } catch (err: any) {
     alert(err.message);
   } finally {
@@ -183,7 +183,7 @@ export default function ManageBooks() {
 
 
   const handleDelete = async (id: string) => {
-    if (!confirm('Bạn có chắc muốn xóa sách này?')) return;
+    if (!confirm('Are you sure you want to delete this book?')) return;
     try {
       // SỬA: Thêm backtick (`) cho chuỗi URL
       const res = await fetch(`/api/admin/books/${id}`, { method: 'DELETE' });
