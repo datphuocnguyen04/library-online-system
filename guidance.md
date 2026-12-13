@@ -177,6 +177,35 @@ then `aws ec2 delete-security-group --group-id sg-0939398e7f32ddb8c`.
 
 ---
 
+## Step 4b: Copy the local database to production (2026-12-13)
+
+**Why:** `data.sql` was an old snapshot (3 users). Your laptop database (`localhost:5432/postgres`) had 6 users,
+including accounts created later such as `student1@troylib.test`, so they got "Account does not exist" on production.
+Both databases had **identical structure** (65 columns), so only the data was copied.
+
+**Important:** the app on AWS always uses RDS (`DATABASE_URL` in Amplify), while `npm run dev` uses the database in
+`.env.local`. Users or books you add locally **do not appear on production** (and the other way round).
+Use the production admin page for real data, or repeat this copy.
+
+```bash
+# 1. safety snapshot (undo point)
+aws rds create-db-snapshot --db-instance-identifier library-db --db-snapshot-identifier before-local-sync-2026-12-13
+# 2. export local data only
+pg_dump "<local DATABASE_URL>" --data-only --schema=public --no-owner --no-privileges -f local-data.sql
+# 3. replace RDS data in ONE transaction (all or nothing), as library_admin, sslmode=verify-full
+{ echo "TRUNCATE public.issue_reports, public.loans, public.notifications, public.otp_codes, public.reserves, public.settings, public.users, public.books RESTART IDENTITY CASCADE;"; cat local-data.sql; } \
+  | psql -v ON_ERROR_STOP=1 --single-transaction -f -
+# 4. delete local-data.sql afterwards (it contains personal data)
+```
+
+**Result:** RDS has 6 users, 12 books, 1 settings row. Production login finds `student1@troylib.test`.
+
+**Undo:** restore the snapshot `before-local-sync-2026-12-13` into a new instance
+(`aws rds restore-db-instance-from-db-snapshot`), or delete it when no longer needed:
+`aws rds delete-db-snapshot --db-snapshot-identifier before-local-sync-2026-12-13`.
+
+---
+
 ## Step 5: Hosting on AWS Amplify Gen 3
 
 **Why Amplify Gen 3:** it's the AWS-recommended way to host a Next.js SSR app: one CLI builds and deploys it,
