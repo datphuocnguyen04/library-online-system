@@ -1,12 +1,18 @@
 import { NextResponse } from 'next/server';
 import { cookies } from 'next/headers';
+import { signSession, SESSION_COOKIE } from "@/lib/session";
 import pool from '@/lib/db'; 
 import bcrypt from 'bcryptjs';
+import { openPasswordFields } from '@/lib/secureField';
 
 export async function POST(request: Request) {
   try {
     const body = await request.json();
-    const { email, password } = body;
+    const { email } = body;
+    // Password arrives RSA-encrypted (see lib/secureField.ts)
+    const opened = openPasswordFields(body, ['password'] as const);
+    if (!opened.ok) return NextResponse.json({ error: opened.error }, { status: 400 });
+    const { password } = opened.values;
 
     // 1. Validate input
     if (!email || !password) {
@@ -38,13 +44,10 @@ export async function POST(request: Request) {
         // Map student_id (DB) -> studentId (Frontend)
         studentId: user.student_id || null 
     };
-    console.log("==================================================");
-    console.log("DEBUG Admin User Object being set to Cookie:", safeUser);
-    console.log("==================================================");
 
     // 5. Lưu Cookie
     const cookieStore = await cookies();
-    cookieStore.set('session_user', JSON.stringify(safeUser), {
+    cookieStore.set(SESSION_COOKIE, await signSession(safeUser), {
       httpOnly: true,
       secure: process.env.NODE_ENV === 'production',
       maxAge: 60 * 60 * 24 * 7,

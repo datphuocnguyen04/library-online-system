@@ -3,6 +3,7 @@
 import React, { useEffect, useState } from 'react';
 import Image from 'next/image';
 import { Search, Plus, Edit, Trash2, X, Save, Loader2, User, Shield, GraduationCap, Lock } from 'lucide-react';
+import { encryptPasswords } from "@/lib/encryptPasswords";
 
 interface UserData {
   id: string;
@@ -72,7 +73,11 @@ export default function ManageUsers() {
       const res = await fetch(url, {
         method,
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(formData)
+        // Password is encrypted in the browser (lib/encryptPasswords.ts); empty = unchanged
+        body: JSON.stringify(await (async () => {
+          const { challenge, fields } = await encryptPasswords({ password: formData.password || '' });
+          return { ...formData, ...fields, challenge };
+        })())
       });
       
       const result = await res.json();

@@ -1,10 +1,11 @@
 "use client";
 
-import { useState } from "react";
+import { useState, Suspense } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { LockKeyhole, Eye, EyeOff, Loader2, CheckCircle, ArrowRight } from "lucide-react";
+import { encryptPasswords } from "@/lib/encryptPasswords";
 
-export default function ResetPasswordPage() {
+function ResetPasswordPageContent() {
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false);
@@ -27,7 +28,11 @@ export default function ResetPasswordPage() {
       const res = await fetch("/api/reset-password", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ resetToken: sessionStorage.getItem("resetToken"), password }),
+        // Password is encrypted in the browser (lib/encryptPasswords.ts)
+        body: JSON.stringify(await (async () => {
+          const { challenge, fields } = await encryptPasswords({ password });
+          return { resetToken: sessionStorage.getItem("resetToken"), ...fields, challenge };
+        })()),
       });
 
       const data = await res.json();
@@ -141,5 +146,13 @@ export default function ResetPasswordPage() {
 
       </div>
     </div>
+  );
+}
+// useSearchParams() needs a Suspense boundary (required by Next.js 16 builds).
+export default function ResetPasswordPage() {
+  return (
+    <Suspense fallback={null}>
+      <ResetPasswordPageContent />
+    </Suspense>
   );
 }

@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { cookies } from 'next/headers';
+import { verifiedSessionJson, SESSION_COOKIE } from "@/lib/session";
 import pool from '@/lib/db';
 import { GoogleGenerativeAI } from '@google/generative-ai';
 
@@ -11,7 +12,7 @@ export async function POST(request: Request) {
 
     // 1. Check Authentication
     const cookieStore = await cookies();
-    const sessionData = cookieStore.get('session_user')?.value;
+    const sessionData = await verifiedSessionJson(cookieStore.get(SESSION_COOKIE)?.value);
     if (!sessionData) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
@@ -135,7 +136,7 @@ RETURN FORMAT (JSON only, no markdown):
 export async function GET(request: Request) {
   try {
     const cookieStore = await cookies();
-    const sessionData = cookieStore.get('session_user')?.value;
+    const sessionData = await verifiedSessionJson(cookieStore.get(SESSION_COOKIE)?.value);
     if (!sessionData) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }

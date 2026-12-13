@@ -1,7 +1,13 @@
 import { NextResponse } from 'next/server';
 import pool from '@/lib/db';
+import { isAuthorizedCron } from '@/lib/cron';
 
-export async function GET() {
+export async function GET(request: Request) {
+  // Requires "Authorization: Bearer <CRON_SECRET>" (sent by EventBridge Scheduler)
+  if (!isAuthorizedCron(request)) {
+    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  }
+
   try {
     // 1. TRUY VẤN CƠ SỞ DỮ LIỆU
     // Tìm tất cả các khoản vay (loans) đang hoạt động ('BORROWED')

@@ -5,6 +5,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { Mail, Lock, Loader2, ArrowLeft, AlertCircle, CheckCircle, Shield, Eye, EyeOff } from 'lucide-react';
+import { encryptPasswords } from "@/lib/encryptPasswords";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -44,7 +45,11 @@ export default function LoginPage() {
       const res = await fetch('/api/auth/login', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(formData),
+        // Password is encrypted in the browser (lib/encryptPasswords.ts)
+        body: JSON.stringify(await (async () => {
+          const { challenge, fields } = await encryptPasswords({ password: formData.password });
+          return { ...formData, ...fields, challenge };
+        })()),
       });
 
       const data = await res.json();

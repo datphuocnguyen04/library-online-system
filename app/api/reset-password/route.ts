@@ -1,11 +1,17 @@
 import pool from "@/lib/db";
 import { NextRequest, NextResponse } from "next/server";
-import bcrypt from "bcrypt";
+import bcrypt from "bcryptjs";
 import { verifyResetToken } from "@/lib/resetToken";
+import { openPasswordFields } from "@/lib/secureField";
 
 export async function POST(req: NextRequest) {
   try {
-    const { resetToken, password } = await req.json();
+    const body = await req.json();
+    const { resetToken } = body;
+    // Password arrives RSA-encrypted (see lib/secureField.ts)
+    const opened = openPasswordFields(body, ['password'] as const);
+    if (!opened.ok) return NextResponse.json({ error: opened.error }, { status: 400 });
+    const { password } = opened.values;
 
     // Chỉ cho đổi mật khẩu khi đã xác thực OTP (token do /api/verify-otp cấp)
     const userId = verifyResetToken(resetToken);

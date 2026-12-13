@@ -2,6 +2,7 @@
 
 import React, { useState, useRef, useEffect } from 'react';
 import { User, Lock, Save, Loader2, Camera, CheckCircle, AlertCircle, Upload } from 'lucide-react';
+import { encryptPasswords } from "@/lib/encryptPasswords";
 
 interface UserProfile {
     name: string;
@@ -138,10 +139,14 @@ export default function SettingsTab({ user }: { user: any }) {
             const res = await fetch('/api/student/profile/password', {
                 method: 'PUT',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({
-                    currentPassword: passwords.current,
-                    newPassword: passwords.new
-                })
+                // Passwords are encrypted in the browser (lib/encryptPasswords.ts)
+                body: JSON.stringify(await (async () => {
+                    const { challenge, fields } = await encryptPasswords({
+                        currentPassword: passwords.current,
+                        newPassword: passwords.new,
+                    });
+                    return { ...fields, challenge };
+                })())
             });
             const data = await res.json();
             if (!res.ok) throw new Error(data.error);

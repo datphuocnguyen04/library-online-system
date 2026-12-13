@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import pool from '@/lib/db';
+import { isAuthorizedCron } from '@/lib/cron';
 
 /**
  * CRON API: Process Expired Priorities
@@ -16,12 +17,8 @@ import pool from '@/lib/db';
  * 4. Notify affected users
  */
 export async function POST(request: Request) {
-    // Optional: Add secret key validation for security
-    const { searchParams } = new URL(request.url);
-    const cronSecret = searchParams.get('secret');
-
-    // You can set CRON_SECRET in your environment variables
-    if (process.env.CRON_SECRET && cronSecret !== process.env.CRON_SECRET) {
+    // Requires "Authorization: Bearer <CRON_SECRET>" (sent by EventBridge Scheduler)
+    if (!isAuthorizedCron(request)) {
         return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
 

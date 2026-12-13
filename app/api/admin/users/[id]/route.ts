@@ -1,11 +1,13 @@
 import { NextResponse } from 'next/server';
 import { cookies } from 'next/headers';
+import { verifiedSessionJson, SESSION_COOKIE } from "@/lib/session";
 import pool from '@/lib/db';
+import { openPasswordFields } from '@/lib/secureField';
 import bcrypt from 'bcryptjs';
 
 async function checkAdmin() {
   const cookieStore = await cookies();
-  const sessionData = cookieStore.get('session_user')?.value;
+  const sessionData = await verifiedSessionJson(cookieStore.get(SESSION_COOKIE)?.value);
   if (!sessionData) return null;
   return JSON.parse(sessionData).role === 'admin';
 }
@@ -19,7 +21,12 @@ export async function PUT(request: Request, { params }: { params: Promise<{ id: 
     const { id } = await params; // Phải await params trước khi dùng
     // ---------------------
 
-    const { name, email, role, studentId, password } = await request.json();
+    const body = await request.json();
+    const { name, email, role, studentId } = body;
+    // Password arrives RSA-encrypted; empty means "keep the current password"
+    const opened = openPasswordFields(body, ['password'] as const);
+    if (!opened.ok) return NextResponse.json({ error: opened.error }, { status: 400 });
+    const { password } = opened.values;
 
     let sql, values;
 
@@ -51,7 +58,7 @@ export async function DELETE(request: Request, { params }: { params: Promise<{ i
 
     // Không cho xóa chính mình
     const cookieStore = await cookies();
-    const currentUser = JSON.parse(cookieStore.get('session_user')?.value || '{}');
+    const currentUser = JSON.parse(await verifiedSessionJson(cookieStore.get(SESSION_COOKIE)?.value) || '{}');
     
     if (currentUser.id === id) {
         return NextResponse.json({ error: 'You cannot delete your own account!' }, { status: 400 });
