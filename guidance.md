@@ -375,6 +375,37 @@ Within its 60 s window a captured ciphertext could be replayed; for passwords th
 
 ---
 
+## Step 7c: Load test: 100 logins at the same moment (2026-12-13)
+
+**Run it:** `npm run test:load` (file `tests/load/login-load.mjs`). It acts like 100 browsers pressing *Log in*
+at the same instant (challenge + RSA-encrypted password, like the real form). By default it uses a wrong password,
+so the server does the full work but creates no session. Target: **p95 <= 1 s, max <= 2 s, 0 errors**.
+Settings: `LOAD_BASE_URL`, `LOAD_USERS`, `LOAD_P95_MS`, `LOAD_MAX_MS`, `LOAD_JUDGE=warm|cold`.
+
+> ⚠️ Preview and production share the same database. Run the test at quiet times.
+
+It sends two bursts: **cold** (AWS must start ~100 new app copies) and **warm** (copies already running).
+
+**What we found and fixed:**
+
+| | Errors | p95 | max |
+|---|---|---|---|
+| Before (pool 5, DB limit 79) | 8–23 per run ("remaining connection slots are reserved") | ~2.0 s | ~2.1 s |
+| + app connection fix (`lib/db.ts`) | 0–2 | 1.5–3.7 s | up to 5 s |
+| + DB limit 150 (cold burst) | 0 | ~1.25–1.9 s | ~1.3–1.9 s |
+| + DB limit 150 (**warm burst**) | **0** | **~0.65–0.86 s** | **~0.67–1.1 s** |
+
+- **Cause:** every simultaneous login runs in its own app copy with its own DB connection; `db.t4g.micro` allowed only 74.
+- **`lib/db.ts`:** max 2 connections per copy (`DB_POOL_MAX`), idle ones closed after 3 s, and if PostgreSQL says it is
+  full (error 53300) the request waits and retries for about 3 s instead of failing.
+- **RDS parameter group `library-pg17`:** copy of `default.postgres17` with `max_connections = 150`
+  (`rds.force_ssl = 1` kept). Needed a reboot (~1 minute of downtime). Undo: attach `default.postgres17` and reboot.
+- **Cold burst** (the first wave after a quiet period) is still ~1.3 s at p95: about 0.25 s of it is the distance
+  Vietnam → Sydney, the rest is AWS starting new copies + new TLS DB connections. Options if that matters: a bigger
+  DB class, or keeping the app warm; RDS Proxy needs a VPC + NAT (~$35–45/month).
+
+---
+
 ## Step 8: Well-Architected review (quick)
 
 A quick (capability-level) review against the **live** framework (7 units, 57 capabilities, 261 best practices)
