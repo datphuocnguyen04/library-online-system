@@ -236,10 +236,17 @@ a forged admin cookie gets 401/redirect; the job endpoints refuse calls without 
 
 **Why Amplify's Git connection instead of CodePipeline:** for one app, it gives the same push-to-deploy with nothing extra to run or pay for.
 
-The changes were committed on `aws-migration`, pushed, and a pull request into `main` was opened. Then:
+The changes were committed on `aws-migration`, pushed, and pull request **#1** into `main` was opened
+(https://github.com/datphuocnguyen04/library-online-system/pull/1).
+
+**Still to do (needs your browser, once):** the CLI answered `GitHub account 'datphuocnguyen04' is not connected to Amplify`.
+
+1. Open https://ap-southeast-2.console.aws.amazon.com/amplifygen3/create?provider=github&region=ap-southeast-2&source=git
+   and install the **AWS Amplify GitHub App** on `datphuocnguyen04` (you can limit it to this repository).
+2. Then run:
 
 ```bash
-aws amplifygen3 app edit --git https://github.com/datphuocnguyen04/library-online-system --git-branch main
+aws amplifygen3 app edit --git https://github.com/datphuocnguyen04/library-online-system --git-branch main --profile dat-nguyen --region ap-southeast-2
 ```
 
 From then on: **every push to `main` deploys production** (no prompt), and pushes to other branches deploy preview.
