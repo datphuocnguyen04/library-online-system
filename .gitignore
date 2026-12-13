@@ -54,3 +54,9 @@ next-env.d.ts
 
 # stray empty file
 /0
+/.amplify/
+
+# Well-Architected review output (confidential, keep local)
+aws-well-architected-review-report.md
+aws-well-architected-review-ledger/
+.wa-review-run

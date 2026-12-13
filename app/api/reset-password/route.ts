@@ -1,6 +1,6 @@
 import pool from "@/lib/db";
 import { NextRequest, NextResponse } from "next/server";
-import bcrypt from "bcrypt";
+import bcrypt from "bcryptjs";
 import { verifyResetToken } from "@/lib/resetToken";
 
 export async function POST(req: NextRequest) {

@@ -1,11 +1,12 @@
 import { NextResponse } from 'next/server';
 import { cookies } from 'next/headers';
+import { verifiedSessionJson, SESSION_COOKIE } from "@/lib/session";
 import pool from '@/lib/db';
 import bcrypt from 'bcryptjs';
 
 async function checkAdmin() {
   const cookieStore = await cookies();
-  const sessionData = cookieStore.get('session_user')?.value;
+  const sessionData = await verifiedSessionJson(cookieStore.get(SESSION_COOKIE)?.value);
   if (!sessionData) return null;
   return JSON.parse(sessionData).role === 'admin';
 }
@@ -51,7 +52,7 @@ export async function DELETE(request: Request, { params }: { params: Promise<{ i
 
     // Không cho xóa chính mình
     const cookieStore = await cookies();
-    const currentUser = JSON.parse(cookieStore.get('session_user')?.value || '{}');
+    const currentUser = JSON.parse(await verifiedSessionJson(cookieStore.get(SESSION_COOKIE)?.value) || '{}');
     
     if (currentUser.id === id) {
         return NextResponse.json({ error: 'You cannot delete your own account!' }, { status: 400 });

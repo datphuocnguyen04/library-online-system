@@ -1,11 +1,12 @@
 import { NextResponse } from 'next/server';
 import { cookies } from 'next/headers';
+import { verifiedSessionJson, SESSION_COOKIE } from "@/lib/session";
 import pool from '@/lib/db';
 
 // 1. GET: Lấy danh sách thông báo
 export async function GET() {
   const cookieStore = await cookies();
-  const sessionData = cookieStore.get('session_user')?.value;
+  const sessionData = await verifiedSessionJson(cookieStore.get(SESSION_COOKIE)?.value);
   
   // Kiểm tra đăng nhập
   if (!sessionData) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
@@ -30,7 +31,7 @@ export async function GET() {
 export async function PUT(request: Request) {
     // --- BỔ SUNG CHECK LOGIN ---
     const cookieStore = await cookies();
-    const sessionData = cookieStore.get('session_user')?.value;
+    const sessionData = await verifiedSessionJson(cookieStore.get(SESSION_COOKIE)?.value);
     if (!sessionData) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     const user = JSON.parse(sessionData);
     // ---------------------------

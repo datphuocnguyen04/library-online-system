@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { cookies } from 'next/headers';
+import { verifiedSessionJson, SESSION_COOKIE } from "@/lib/session";
 import pool from '@/lib/db';
 import { GoogleGenerativeAI } from '@google/generative-ai';
 
@@ -12,7 +13,7 @@ export async function POST(request: Request) {
 
     // 2. Check Authentication
     const cookieStore = await cookies();
-    const sessionData = cookieStore.get('session_user')?.value;
+    const sessionData = await verifiedSessionJson(cookieStore.get(SESSION_COOKIE)?.value);
     const user = sessionData ? JSON.parse(sessionData) : null;
 
     // Use standard model (gemini-1.5-flash is current standard for speed)

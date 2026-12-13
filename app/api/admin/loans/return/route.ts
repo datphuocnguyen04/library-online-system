@@ -1,11 +1,12 @@
 import { NextResponse } from 'next/server';
 import { cookies } from 'next/headers';
+import { verifiedSessionJson, SESSION_COOKIE } from "@/lib/session";
 import pool from '@/lib/db';
 
 // 1. Middleware bảo mật (Chỉ Admin mới được gọi)
 async function checkAdmin() {
   const cookieStore = await cookies();
-  const sessionData = cookieStore.get('session_user')?.value;
+  const sessionData = await verifiedSessionJson(cookieStore.get(SESSION_COOKIE)?.value);
   if (!sessionData) return null;
   const user = JSON.parse(sessionData);
   return user.role === 'admin';

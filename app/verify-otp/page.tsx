@@ -1,10 +1,10 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, Suspense } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { ShieldCheck, Loader2, CheckCircle, ArrowLeft } from "lucide-react";
 
-export default function VerifyOtpPage() {
+function VerifyOtpPageContent() {
   const [otp, setOtp] = useState("");
   const [loading, setLoading] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false);
@@ -138,5 +138,13 @@ export default function VerifyOtpPage() {
 
       </div>
     </div>
+  );
+}
+// useSearchParams() needs a Suspense boundary (required by Next.js 16 builds).
+export default function VerifyOtpPage() {
+  return (
+    <Suspense fallback={null}>
+      <VerifyOtpPageContent />
+    </Suspense>
   );
 }
