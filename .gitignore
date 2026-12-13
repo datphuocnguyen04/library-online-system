@@ -60,3 +60,6 @@ next-env.d.ts
 aws-well-architected-review-report.md
 aws-well-architected-review-ledger/
 .wa-review-run
+
+# Notes for the owner (kept local, not in GitHub)
+/guidance.md
