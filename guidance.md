@@ -167,6 +167,21 @@ psql "host=library-db.cn664yce4c6z.ap-southeast-2.rds.amazonaws.com port=5432 db
       user=library_admin sslmode=verify-full sslrootcert=ap-southeast-2-bundle.pem"
 ```
 
+**Browsing the data safely (read-only login).** A login `library_readonly` can only `SELECT`
+(its sessions are also read-only: `DELETE`/`UPDATE` fail with "cannot execute ... in a read-only transaction").
+On this PC:
+
+- `%APPDATA%\postgresql\root.crt`: Amazon RDS CA certificates, used by psql/pgAdmin for `sslmode=verify-full`
+- `%APPDATA%\postgresql\pgpass.conf`: the read-only password (never typed or shown)
+- `Documents\pgadmin-library-aws.json`: pgAdmin connection. Import it with **pgAdmin → Tools → Import/Export Servers → Import**
+
+```powershell
+& "C:\Program Files\PostgreSQL\18\bin\psql.exe" "host=library-db.cn664yce4c6z.ap-southeast-2.rds.amazonaws.com dbname=librarydb user=library_readonly sslmode=verify-full"
+```
+
+To change its password, run `ALTER ROLE library_readonly PASSWORD '...'` as `library_admin` and update `pgpass.conf`.
+To remove it: `DROP OWNED BY library_readonly; DROP ROLE library_readonly;`.
+
 **Schema changes from now on:** put a new file in `migrations/`, take a manual snapshot first
 (`aws rds create-db-snapshot --db-instance-identifier library-db --db-snapshot-identifier before-<name>`),
 then run it as `library_admin`.
