@@ -3,6 +3,7 @@ import { cookies } from 'next/headers';
 import { verifiedSessionJson, SESSION_COOKIE } from "@/lib/session";
 import pool from '@/lib/db';
 import bcrypt from 'bcryptjs';
+import { openPasswordFields } from '@/lib/secureField';
 
 // Middleware check Admin
 async function checkAdmin() {
@@ -50,7 +51,12 @@ export async function POST(request: Request) {
   if (!await checkAdmin()) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
 
   try {
-    const { name, email, password, role, studentId } = await request.json();
+    const body = await request.json();
+    const { name, email, role, studentId } = body;
+    // Password arrives RSA-encrypted (see lib/secureField.ts)
+    const opened = openPasswordFields(body, ['password'] as const);
+    if (!opened.ok) return NextResponse.json({ error: opened.error }, { status: 400 });
+    const { password } = opened.values;
 
     if (!email || !password || !name) {
       return NextResponse.json({ error: 'Missing required information' }, { status: 400 });

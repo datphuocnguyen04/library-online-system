@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { cookies } from 'next/headers';
 import { verifiedSessionJson, SESSION_COOKIE } from "@/lib/session";
 import pool from '@/lib/db';
+import { openPasswordFields } from '@/lib/secureField';
 import bcrypt from 'bcryptjs';
 
 async function checkAdmin() {
@@ -20,7 +21,12 @@ export async function PUT(request: Request, { params }: { params: Promise<{ id: 
     const { id } = await params; // Phải await params trước khi dùng
     // ---------------------
 
-    const { name, email, role, studentId, password } = await request.json();
+    const body = await request.json();
+    const { name, email, role, studentId } = body;
+    // Password arrives RSA-encrypted; empty means "keep the current password"
+    const opened = openPasswordFields(body, ['password'] as const);
+    if (!opened.ok) return NextResponse.json({ error: opened.error }, { status: 400 });
+    const { password } = opened.values;
 
     let sql, values;
 

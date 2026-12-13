@@ -3,6 +3,7 @@
 import { useState, Suspense } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { LockKeyhole, Eye, EyeOff, Loader2, CheckCircle, ArrowRight } from "lucide-react";
+import { encryptPasswords } from "@/lib/encryptPasswords";
 
 function ResetPasswordPageContent() {
   const [password, setPassword] = useState("");
@@ -27,7 +28,11 @@ function ResetPasswordPageContent() {
       const res = await fetch("/api/reset-password", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ resetToken: sessionStorage.getItem("resetToken"), password }),
+        // Password is encrypted in the browser (lib/encryptPasswords.ts)
+        body: JSON.stringify(await (async () => {
+          const { challenge, fields } = await encryptPasswords({ password });
+          return { resetToken: sessionStorage.getItem("resetToken"), ...fields, challenge };
+        })()),
       });
 
       const data = await res.json();

@@ -3,6 +3,7 @@ import { cookies } from 'next/headers';
 import { verifiedSessionJson, SESSION_COOKIE } from "@/lib/session";
 import pool from '@/lib/db';
 import bcrypt from 'bcryptjs';
+import { openPasswordFields } from '@/lib/secureField';
 
 export async function PUT(request: Request) {
   try {
@@ -11,7 +12,13 @@ export async function PUT(request: Request) {
     if (!sessionData) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     const user = JSON.parse(sessionData);
 
-    const { currentPassword, newPassword } = await request.json();
+    // Passwords arrive RSA-encrypted (see lib/secureField.ts)
+    const opened = openPasswordFields(await request.json(), ['currentPassword', 'newPassword'] as const);
+    if (!opened.ok) return NextResponse.json({ error: opened.error }, { status: 400 });
+    const { currentPassword, newPassword } = opened.values;
+    if (!currentPassword || newPassword.length < 6) {
+      return NextResponse.json({ error: 'New password must be at least 6 characters' }, { status: 400 });
+    }
 
     // 1. Lấy mật khẩu hiện tại trong DB
     const userRes = await pool.query('SELECT password FROM users WHERE id = $1', [user.id]);

@@ -3,6 +3,7 @@ import { cookies } from 'next/headers';
 import { verifiedSessionJson, signSession, SESSION_COOKIE } from "@/lib/session";
 import pool from '@/lib/db';
 import bcrypt from 'bcryptjs';
+import { openPasswordFields } from '@/lib/secureField';
 
 // Middleware check Admin
 async function checkAdmin() {
@@ -41,7 +42,13 @@ export async function PUT(request: Request) {
     
     else if (type === 'password') {
       // Đổi mật khẩu
-      const { currentPassword, newPassword } = body;
+      // Passwords arrive RSA-encrypted (see lib/secureField.ts)
+      const opened = openPasswordFields(body, ['currentPassword', 'newPassword'] as const);
+      if (!opened.ok) return NextResponse.json({ error: opened.error }, { status: 400 });
+      const { currentPassword, newPassword } = opened.values;
+      if (!currentPassword || newPassword.length < 6) {
+        return NextResponse.json({ error: 'New password must be at least 6 characters' }, { status: 400 });
+      }
       
       // Lấy pass cũ trong DB
       const userRes = await pool.query('SELECT password FROM users WHERE id = $1', [admin.id]);

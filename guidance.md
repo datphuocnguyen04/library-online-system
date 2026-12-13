@@ -288,6 +288,49 @@ then delete the role's inline policy and `aws iam delete-role --role-name librar
 
 ---
 
+## Step 7b: Keep passwords out of the browser's developer tools
+
+**Why:** in the Network tab, the login request showed the password in plain text. HTTPS already protects it on
+the network, but you wanted it hidden from developer tools, screenshots and screen-sharing too.
+
+**How it works:**
+
+1. The form calls `GET /api/auth/challenge` and gets the server's **RSA public key** and a **challenge**
+   (`<expiry>.<random nonce>.<HMAC signature>`, valid **60 seconds**).
+2. The browser encrypts `{"n": nonce, "p": password}` with **RSA-OAEP-SHA256** (Web Crypto, `lib/encryptPasswords.ts`).
+3. The server (`lib/secureField.ts`) checks the challenge signature and expiry, decrypts with the **private key**,
+   and checks that the nonce inside matches. Then the usual bcrypt logic runs. **Plain-text passwords are refused.**
+
+The Network tab now shows, for example:
+
+```json
+{ "email": "admin@gmail.com", "password": "lL2vVW3YywoTXIvuSmUCIJVy...(344 chars)", "challenge": "1797170471695.vLql4SV7..." }
+```
+
+**Forms covered:** login, reset password, student change password, admin change password, admin add/edit user
+(empty password on edit still means "unchanged"). Passwords are limited to 128 characters.
+
+**New secret `LOGIN_PRIVATE_KEY`** (RSA-2048, base64 PKCS#8 DER): a **different key** in `.env.local`, preview and production.
+To rotate it (users aren't affected):
+
+```bash
+node -e "const {generateKeyPairSync}=require('crypto');process.stdout.write(generateKeyPairSync('rsa',{modulusLength:2048}).privateKey.export({type:'pkcs8',format:'der'}).toString('base64'))" \
+  | aws amplifygen3 var set LOGIN_PRIVATE_KEY --secret -e production
+aws amplifygen3 deploy -e production
+```
+
+**Checked on preview:** encrypted wrong password → 401 "Incorrect password"; plain-text password, ciphertext reused
+with another challenge, edited expiry, garbage, and a challenge older than 60 s → all 400. In a real browser,
+the typed password does **not** appear in the login request.
+Not tested in a browser: the change-password, reset and admin user forms (they need a signed-in account or an OTP email);
+they use the same helper and server check as the login.
+
+**What this is and isn't:** it keeps passwords out of developer tools, logs and screenshots. It doesn't add protection
+on the network beyond HTTPS, and someone using a debugger on their *own* browser can still see what *they* typed.
+Within its 60 s window a captured ciphertext could be replayed; for passwords that never leave the device, see passkeys or Cognito under *Next steps*.
+
+---
+
 ## Step 8: Well-Architected review (quick)
 
 A quick (capability-level) review against the **live** framework (7 units, 57 capabilities, 261 best practices)

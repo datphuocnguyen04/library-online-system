@@ -2,6 +2,7 @@
 
 import React, { useState, useRef, useEffect } from 'react';
 import { User, Lock, Settings as SettingsIcon, Save, Loader2, Globe, Bell, Shield, Database, Camera, CheckCircle, AlertCircle, Upload } from 'lucide-react';
+import { encryptPasswords } from "@/lib/encryptPasswords";
 
 export default function AdminSettings() {
   const [activeTab, setActiveTab] = useState('profile');
@@ -120,7 +121,11 @@ export default function AdminSettings() {
       const res = await fetch('/api/admin/profile', {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ type: 'password', currentPassword: password.current, newPassword: password.new })
+        // Passwords are encrypted in the browser (lib/encryptPasswords.ts)
+        body: JSON.stringify(await (async () => {
+          const { challenge, fields } = await encryptPasswords({ currentPassword: password.current, newPassword: password.new });
+          return { type: 'password', ...fields, challenge };
+        })())
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error);
