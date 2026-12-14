@@ -1,0 +1,48 @@
+# Runs on every pull request into main (and on pushes to main).
+# It cannot block a merge on a free private repository, but a red X on the PR
+# means: don't merge until it's fixed (merging main deploys production).
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install (same as Amplify)
+        run: npm ci --no-audit --no-fund
+
+      - name: Type-check
+        run: npx tsc --noEmit
+
+      - name: Build
+        run: npm run build
+
+      # Fails on CRITICAL problems in the app's own packages.
+      # HIGH ones are listed as a warning (2 known today: nodemailer, source-map-js).
+      - name: Security audit (fails on critical)
+        run: npm audit --omit=dev --audit-level=critical
+
+      - name: Security audit (high, warning only)
+        if: always()
+        continue-on-error: true
+        run: npm audit --omit=dev --audit-level=high
