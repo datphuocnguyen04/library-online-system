@@ -324,7 +324,7 @@ export default function ManageBooks() {
                     type="file" 
                     ref={coverInputRef} 
                     className="hidden" 
-                    accept="image/*"
+                    accept="image/jpeg,image/png,image/webp,image/gif"
                     onChange={handleCoverChange}
                   />
 

@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
 import { verifiedSessionJson, SESSION_COOKIE } from "@/lib/session";
 import pool from "@/lib/db";
+import { checkCover } from "@/lib/coverImage";
 
 async function checkAdmin() {
   const cookieStore = await cookies();
@@ -22,6 +23,10 @@ export async function PUT(request: Request, { params }: Props) {
     const { id } = await params;
     const { title, author, category, cover, description, totalCopies } =
       await request.json();
+
+    const coverCheck = checkCover(cover);
+    if (!coverCheck.ok)
+      return NextResponse.json({ error: coverCheck.error }, { status: 400 });
 
     // Lấy thông tin hiện tại
     const oldBookRes = await pool.query(
@@ -62,7 +67,7 @@ export async function PUT(request: Request, { params }: Props) {
       title,
       author,
       category,
-      cover,
+      coverCheck.cover,
       description,
       totalCopies,
       newAvailable,

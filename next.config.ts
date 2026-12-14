@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import { COVER_URL_HOSTS } from "./lib/coverImage";
 
 // Security headers for every response (Amplify Gen 3 has no headers setting,
 // so they are set here).
@@ -18,16 +19,8 @@ const nextConfig: NextConfig = {
     return [{ source: '/:path*', headers: securityHeaders }];
   },
   images: {
-    remotePatterns: [
-      {
-        protocol: 'https',
-        hostname: 'images.unsplash.com',
-      },
-      {
-        protocol: 'https',
-        hostname: 'source.unsplash.com',
-      },
-    ],
+    // Same list the server checks pasted cover links against (lib/coverImage.ts).
+    remotePatterns: COVER_URL_HOSTS.map((hostname) => ({ protocol: 'https' as const, hostname })),
   },
 };
 
