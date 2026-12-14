@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { cookies } from 'next/headers';
 import { verifiedSessionJson, SESSION_COOKIE } from "@/lib/session";
 import pool from '@/lib/db';
+import { checkCover } from '@/lib/coverImage';
 
 async function checkAdmin() {
   const cookieStore = await cookies();
@@ -52,13 +53,16 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: 'Missing required information' }, { status: 400 });
     }
 
+    const coverCheck = checkCover(cover);
+    if (!coverCheck.ok) return NextResponse.json({ error: coverCheck.error }, { status: 400 });
+
     const sql = `
       INSERT INTO books (title, author, category, cover, description, total_copies, available_copies)
       VALUES ($1, $2, $3, $4, $5, $6, $6) -- $5 là description, $6 là totalCopies
       RETURNING *
     `;
     
-    await pool.query(sql, [title, author, category, cover || null, description || '', totalCopies]);
+    await pool.query(sql, [title, author, category, coverCheck.cover, description || '', totalCopies]);
 
     return NextResponse.json({ message: 'Book added successfully!' });
   } catch (error) {
