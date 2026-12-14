@@ -96,6 +96,9 @@ export default function ManageLoans() {
       });
       if (res.ok) {
         setLoans(prev => prev.map(l => l.id === id ? { ...l, status: 'RETURNED' } : l));
+      } else {
+        const data = await res.json().catch(() => ({}));
+        alert(data.error || "Could not mark this loan as returned.");
       }
     } catch (error) { alert("Error"); } 
     finally { setProcessingId(null); }
@@ -112,6 +115,9 @@ export default function ManageLoans() {
           });
           if(res.ok) {
               setReservations(prev => prev.filter(r => r.id !== id));
+          } else {
+              const data = await res.json().catch(() => ({}));
+              alert(data.error || "Could not cancel this reservation.");
           }
       } catch(e) { alert("Error"); }
       finally { setProcessingId(null); }

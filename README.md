@@ -117,6 +117,7 @@ What each setting means:
 | `CRON_SECRET` | Recommended | Secret text that protects the automatic background tasks. |
 | `NEXT_PUBLIC_BASE_URL` | Yes | The website's address (`http://localhost:3000` on your computer). |
 | `GEMINI_API_KEY` | No | Turns on the AI chat, photo search and recommendations. |
+| `DEMO_MODE` | No | Set to `true` to show **Try the demo** buttons on the login page (see below). |
 
 > ⚠️ **Never upload `.env.local` to GitHub.** It holds your passwords and keys. The project's `.gitignore` already keeps it out.
 
@@ -153,6 +154,12 @@ Use the starter admin account:
 3. If every copy is taken, click **Reserve** to join the waiting line. You'll get a notification when it's your turn.
 4. See your books in **My Bookshelf**. Each book can be **renewed** once, unless someone else has reserved it.
 5. Forgot your password? Click **Forgot Password?** on the login page. You'll get a code by email to set a new one.
+
+### Public demo (for visitors without an account)
+Set `DEMO_MODE=true` and the login page shows **Student demo** and **Admin demo** buttons. Visitors sign in with one click, no password needed. The demo accounts (`demo.student@example.com`, `demo.admin@example.com`) are created automatically the first time.
+- **Student demo:** borrowing, renewing, reserving, reports and the AI assistant all work. Profile and password changes are turned off. Everything the demo student did is cleared, and borrowed copies go back on the shelf, each time someone starts the demo.
+- **Admin demo:** every admin screen can be viewed, but nothing can be changed. Other users' emails are shown masked (`a***@gmail.com`).
+- Remove `DEMO_MODE` (or set it to anything else) to turn the demo off. Demo sessions stop working at once.
 
 ## Put it online (Vercel)
 
@@ -276,6 +283,7 @@ Tạo file **`.env.local`** trong thư mục dự án. Nội dung giống ví d�
 | `CRON_SECRET` | Nên có | Chuỗi bí mật bảo vệ các tác vụ chạy tự động. |
 | `NEXT_PUBLIC_BASE_URL` | Có | Địa chỉ trang web (`http://localhost:3000` khi chạy trên máy). |
 | `GEMINI_API_KEY` | Không | Bật chat AI, tìm sách bằng ảnh và gợi ý sách. |
+| `DEMO_MODE` | Không | Đặt `true` để hiện nút **Try the demo** ở trang đăng nhập (xem bên dưới). |
 
 > ⚠️ **Không bao giờ đưa file `.env.local` lên GitHub.** File này chứa mật khẩu và khóa bí mật. File `.gitignore` của dự án đã chặn sẵn.
 
@@ -312,6 +320,12 @@ Dùng tài khoản admin có sẵn:
 3. Nếu sách đã hết, bấm **Reserve** để xếp hàng chờ. Bạn sẽ nhận thông báo khi đến lượt.
 4. Xem sách đang mượn trong **My Bookshelf**. Mỗi cuốn được **gia hạn** 1 lần, trừ khi có người khác đã đặt trước.
 5. Quên mật khẩu? Bấm **Forgot Password?** ở trang đăng nhập để nhận mã qua email và đặt mật khẩu mới.
+
+**Bản demo công khai (cho khách không có tài khoản)**
+Đặt `DEMO_MODE=true` thì trang đăng nhập hiện nút **Student demo** và **Admin demo**. Khách bấm một lần là vào, không cần mật khẩu. Tài khoản demo (`demo.student@example.com`, `demo.admin@example.com`) được tạo tự động ở lần đầu.
+- **Demo sinh viên:** mượn, gia hạn, đặt trước, báo cáo và trợ lý AI đều dùng được. Không đổi được hồ sơ hay mật khẩu. Mỗi lần có người bắt đầu demo, mọi thao tác của tài khoản demo được xóa và sách đang mượn được trả lại kho.
+- **Demo admin:** xem được mọi màn hình quản trị nhưng không thay đổi được gì. Email của người dùng khác bị che (`a***@gmail.com`).
+- Xóa `DEMO_MODE` (hoặc đặt giá trị khác) để tắt demo. Các phiên demo sẽ ngừng hoạt động ngay.
 
 ### Đưa lên mạng (Vercel)
 

@@ -15,6 +15,7 @@ import MyBookshelfTab from '@/components/student/MyBookshelfTab';
 import HistoryTab from '@/components/student/historyTab';
 import SettingsTab from '@/components/student/SettingsTab';
 import AIChatWidget from '@/components/student/AIChatWidget';
+import DemoBanner from '@/components/DemoBanner';
 
 // Format date chuẩn local, tránh lỗi UTC
 const formatDate = (d: Date) =>
@@ -399,6 +400,7 @@ export default function StudentDashboard() {
 
             {/* --- MAIN CONTENT AREA --- */}
             <div className="flex-1 flex flex-col lg:ml-72 min-w-0 transition-all duration-300">
+                <DemoBanner role="student" />
 
                 {/* --- TOP HEADER --- */}
                 <header className="h-20 bg-white/80 backdrop-blur-md border-b border-gray-200 sticky top-0 z-20 px-4 md:px-8 flex items-center justify-between">

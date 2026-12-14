@@ -1,5 +1,7 @@
 import { NextResponse } from 'next/server';
 import pool from '@/lib/db';
+import { maskEmails } from '@/lib/demo';
+import { isDemoRequest } from '@/lib/demoRequest';
 
 export const dynamic = 'force-dynamic';
 
@@ -23,7 +25,8 @@ export async function GET() {
     `;
     
     const result = await pool.query(query);
-    return NextResponse.json(result.rows);
+    // Demo visitors see masked emails (lib/demo.ts).
+    return NextResponse.json((await isDemoRequest()) ? maskEmails(result.rows) : result.rows);
   } catch (error) {
     console.error('Fetch Reservations Error:', error);
     return NextResponse.json({ error: 'Internal Server Error' }, { status: 500 });

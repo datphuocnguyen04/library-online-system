@@ -1,10 +1,10 @@
 "use client";
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { Mail, Lock, Loader2, ArrowLeft, AlertCircle, CheckCircle, Shield, Eye, EyeOff } from 'lucide-react';
+import { Mail, Lock, Loader2, ArrowLeft, AlertCircle, CheckCircle, Shield, Eye, EyeOff, GraduationCap, LayoutDashboard } from 'lucide-react';
 import { encryptPasswords } from "@/lib/encryptPasswords";
 
 export default function LoginPage() {
@@ -13,6 +13,12 @@ export default function LoginPage() {
   const [error, setError] = useState('');
   const [success, setSuccess] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
+  // "Try the demo" buttons, shown only when the server has DEMO_MODE=true
+  const [demoEnabled, setDemoEnabled] = useState(false);
+  const [demoLoading, setDemoLoading] = useState<'student' | 'admin' | null>(null);
+  // Sign-in waits for the old-session cleanup below, so a late logout reply
+  // can't delete the new session cookie.
+  const sessionCleared = useRef<Promise<void> | null>(null);
 
   const [formData, setFormData] = useState({
     email: '',
@@ -33,8 +39,33 @@ export default function LoginPage() {
         console.warn("Logout cleanup skipped.");
       }
     };
-    clearSession();
+    sessionCleared.current = clearSession();
+
+    fetch('/api/auth/demo', { cache: 'no-store' })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => setDemoEnabled(!!data?.enabled))
+      .catch(() => {});
   }, []);
+
+  const startDemo = async (role: 'student' | 'admin') => {
+    setDemoLoading(role);
+    setError('');
+    try {
+      await sessionCleared.current;
+      const res = await fetch('/api/auth/demo', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ role }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Could not start the demo');
+      localStorage.setItem('currentUser', JSON.stringify(data.user));
+      window.location.assign(role === 'admin' ? '/admin/dashboard' : '/student/dashboard');
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : 'Could not start the demo');
+      setDemoLoading(null);
+    }
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -42,6 +73,7 @@ export default function LoginPage() {
     setError('');
 
     try {
+      await sessionCleared.current;
       const res = await fetch('/api/auth/login', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -242,6 +274,36 @@ export default function LoginPage() {
               )}
             </button>
           </form>
+
+          {demoEnabled && (
+            <div className="mt-6">
+              <div className="flex items-center gap-3 text-xs font-semibold text-gray-400 uppercase tracking-wide">
+                <span className="flex-1 h-px bg-gray-200" />
+                No account? Try the demo
+                <span className="flex-1 h-px bg-gray-200" />
+              </div>
+              <div className="grid grid-cols-2 gap-3 mt-4">
+                {([
+                  { role: 'student', label: 'Student demo', Icon: GraduationCap },
+                  { role: 'admin', label: 'Admin demo', Icon: LayoutDashboard },
+                ] as const).map(({ role, label, Icon }) => (
+                  <button
+                    key={role}
+                    type="button"
+                    onClick={() => startDemo(role)}
+                    disabled={!!demoLoading || isLoading || success}
+                    className="flex items-center justify-center gap-2 py-3 rounded-lg border-2 border-[#8A2432]/20 text-[#8A2432] font-bold text-sm hover:bg-red-50 hover:border-[#8A2432]/40 transition-all disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer"
+                  >
+                    {demoLoading === role ? <Loader2 className="w-4 h-4 animate-spin" /> : <Icon className="w-4 h-4" />}
+                    {label}
+                  </button>
+                ))}
+              </div>
+              <p className="text-xs text-gray-500 mt-3 text-center">
+                Sample accounts, no sign-up needed. The admin demo is look-only.
+              </p>
+            </div>
+          )}
 
           <div className="mt-8 pt-6 border-t border-gray-100 text-center">
             <p className="text-sm text-gray-500">
