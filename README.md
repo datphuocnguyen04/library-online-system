@@ -193,7 +193,8 @@ app/            Pages of the website (login, student, admin, support...)
 app/api/        Server code behind every button (borrow, renew, login...)
 components/     Building blocks of the pages (admin tabs, student tabs)
 lib/            Shared helpers: database connection, email sender, tokens
-migrations/     Small database updates
+database/migrations/  Small database updates, run by hand on your PostgreSQL
+                (not Amplify migrations: Amplify reads the top-level migrations/ folder)
 schema.sql      Creates the database tables + starter admin account
 middleware.ts   Keeps students out of admin pages and guests out of both
 ```
@@ -359,7 +360,8 @@ app/            Các trang của website (đăng nhập, sinh viên, admin, hỗ
 app/api/        Mã phía máy chủ cho từng chức năng (mượn, gia hạn, đăng nhập...)
 components/     Các phần giao diện (tab admin, tab sinh viên)
 lib/            Hàm dùng chung: kết nối database, gửi email, token
-migrations/     Các cập nhật nhỏ cho database
+database/migrations/  Các cập nhật nhỏ cho database, chạy thủ công trên PostgreSQL
+                (không phải migration của Amplify: Amplify đọc thư mục migrations/ ở gốc)
 schema.sql      Tạo bảng + tài khoản admin ban đầu
 middleware.ts   Chặn sinh viên vào trang admin và chặn khách chưa đăng nhập
 ```
