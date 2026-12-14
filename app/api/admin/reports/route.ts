@@ -2,6 +2,8 @@
 import { NextResponse } from 'next/server';
 import { cookies } from 'next/headers';
 import pool from '@/lib/db';
+import { maskEmails } from '@/lib/demo';
+import { isDemoRequest } from '@/lib/demoRequest';
 
 // 1. GET: Lấy tất cả báo cáo kèm thông tin Sách và Người mượn
 export async function GET() {
@@ -22,7 +24,8 @@ export async function GET() {
     `;
     
     const result = await pool.query(sql);
-    return NextResponse.json(result.rows);
+    // Demo visitors see masked emails (lib/demo.ts).
+    return NextResponse.json((await isDemoRequest()) ? maskEmails(result.rows) : result.rows);
   } catch (error) {
     console.error("Error fetching reports:", error);
     return NextResponse.json({ error: 'Database Error' }, { status: 500 });

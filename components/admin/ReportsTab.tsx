@@ -50,6 +50,9 @@ export default function ReportsTab() {
       if (res.ok) {
         // Cập nhật UI ngay lập tức
         setReports(prev => prev.map(r => r.id === id ? { ...r, status: 'RESOLVED' } : r));
+      } else {
+        const data = await res.json().catch(() => ({}));
+        alert(data.error || "Failed to update status");
       }
     } catch (error) {
       alert("Failed to update status");

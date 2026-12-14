@@ -4,6 +4,8 @@ import { verifiedSessionJson, SESSION_COOKIE } from "@/lib/session";
 import pool from '@/lib/db';
 import bcrypt from 'bcryptjs';
 import { openPasswordFields } from '@/lib/secureField';
+import { maskEmail } from '@/lib/demo';
+import { isDemoRequest } from '@/lib/demoRequest';
 
 // Middleware check Admin
 async function checkAdmin() {
@@ -21,11 +23,14 @@ export async function GET(request: Request) {
   try {
     const { searchParams } = new URL(request.url);
     const query = searchParams.get('q') || '';
-  
+    // Demo visitors see masked emails, and can't search by email either
+    // (a match would confirm that an address has an account).
+    const demo = await isDemoRequest();
+
     const sql = `
       SELECT id, name, email, role, student_id, avatar, created_at 
       FROM users 
-      WHERE name ILIKE $1 OR email ILIKE $1 OR student_id ILIKE $1
+      WHERE name ILIKE $1 OR ${demo ? '' : 'email ILIKE $1 OR '}student_id ILIKE $1
       ORDER BY created_at DESC
     `;
     const result = await pool.query(sql, [`%${query}%`]);
@@ -34,7 +39,7 @@ export async function GET(request: Request) {
     const users = result.rows.map(row => ({
       id: row.id,
       name: row.name,
-      email: row.email,
+      email: demo ? maskEmail(row.email) : row.email,
       role: row.role,
       studentId: row.student_id,
       avatar: row.avatar

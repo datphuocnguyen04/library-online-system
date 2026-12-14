@@ -10,6 +10,7 @@ import ManageUsers from '@/components/admin/ManageUsers';
 import ManageLoans from '@/components/admin/ManageLoans';
 import AdminSettings from '@/components/admin/AdminSettings';
 import ReportsTab from '@/components/admin/ReportsTab';
+import DemoBanner from '@/components/DemoBanner';
 
 // Import Icons
 import { 
@@ -193,6 +194,8 @@ export default function AdminDashboard() {
                  </div>
              </div>
          </header>
+
+         <DemoBanner role="admin" />
 
          {/* Content Body */}
          <main className="p-8">
