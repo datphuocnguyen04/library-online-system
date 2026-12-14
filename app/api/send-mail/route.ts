@@ -1,15 +1,51 @@
 import { NextResponse } from "next/server";
 import { sendMail } from "@/lib/mailer";
 
+// Everything the visitor typed is escaped before it goes into the HTML email,
+// so it can't add links, images or other markup to the admin's inbox.
+function escapeHtml(value: string): string {
+  return value
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+const LIMITS = { firstName: 100, lastName: 100, email: 254, subject: 200, message: 5000 } as const;
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
 export async function POST(req: Request) {
   try {
-    const { firstName, lastName, email, subject, message } = await req.json();
+    const body = await req.json().catch(() => null);
+    const fields = {} as Record<keyof typeof LIMITS, string>;
+    for (const key of Object.keys(LIMITS) as (keyof typeof LIMITS)[]) {
+      const value = body?.[key];
+      if (typeof value !== "string" || !value.trim()) {
+        return NextResponse.json({ error: "Please fill in every field." }, { status: 400 });
+      }
+      if (value.length > LIMITS[key]) {
+        return NextResponse.json({ error: `The ${key} field is too long.` }, { status: 400 });
+      }
+      fields[key] = value.trim();
+    }
+    if (!EMAIL_PATTERN.test(fields.email)) {
+      return NextResponse.json({ error: "Please enter a valid email address." }, { status: 400 });
+    }
+
+    // Line breaks are removed from text that goes into the subject header.
+    const oneLine = (v: string) => v.replace(/[\r\n]+/g, " ");
+    const firstName = escapeHtml(fields.firstName);
+    const lastName = escapeHtml(fields.lastName);
+    const email = escapeHtml(fields.email);
+    const subject = escapeHtml(fields.subject);
+    const message = escapeHtml(fields.message);
 
     await sendMail({
       to: process.env.ADMIN_EMAIL!,
-      replyTo: email,
+      replyTo: fields.email,
       category: "Support",
-      subject: `[NEW SUPPORT REQUIRE] - ${subject} - ${firstName} ${lastName}`,
+      subject: oneLine(`[NEW SUPPORT REQUIRE] - ${fields.subject} - ${fields.firstName} ${fields.lastName}`),
       html: `
         <div style="font-family: Arial, sans-serif; padding: 20px; background: #f4f4f4;">
           <div style="max-width: 600px; margin: auto; background: #fff; border-radius: 10px; overflow: hidden; box-shadow: 0 4px 12px rgba(0,0,0,0.15);">
@@ -37,8 +73,9 @@ export async function POST(req: Request) {
     });
 
     return NextResponse.json({ success: true });
-  } catch (error: any) {
+  } catch (error) {
     console.error("Email Error:", error);
-    return NextResponse.json({ error: error.message }, { status: 500 });
+    // Details stay in the server log; the visitor gets a generic message.
+    return NextResponse.json({ error: "Could not send your message. Please try again later." }, { status: 500 });
   }
 }

@@ -9,7 +9,7 @@
 //   LOAD_EMAIL      account to log in as    (default student1@troylib.test)
 //   LOAD_PASSWORD   its password. If not set, a deliberately wrong password is
 //                   used: the server does the same work (DB lookup, RSA decrypt,
-//                   bcrypt check) and answers 401 "Incorrect password".
+//                   bcrypt check) and answers 401 "Invalid email or password".
 //   LOAD_P95_MS     fail if p95 is slower    (default 1000)
 //   LOAD_MAX_MS     fail if the slowest is slower (default 2000)
 //   LOAD_JUDGE      which burst must meet the limits:
@@ -27,7 +27,7 @@ const USERS = Number(process.env.LOAD_USERS || 100);
 const EMAIL = process.env.LOAD_EMAIL || 'student1@troylib.test';
 const REAL_PASSWORD = process.env.LOAD_PASSWORD;
 const PASSWORD = REAL_PASSWORD || 'load-test-wrong-password';
-const EXPECT = REAL_PASSWORD ? 200 : 401; // 401 + "Incorrect password" when using the wrong password
+const EXPECT = REAL_PASSWORD ? 200 : 401; // 401 + "Invalid email or password" when using the wrong password
 const P95_LIMIT = Number(process.env.LOAD_P95_MS || 1000);
 const MAX_LIMIT = Number(process.env.LOAD_MAX_MS || 2000);
 const JUDGE = process.env.LOAD_JUDGE === 'cold' ? 'cold' : 'warm';
@@ -53,7 +53,7 @@ async function login(body) {
     const res = await fetch(`${BASE}/api/auth/login`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body });
     const data = await res.json().catch(() => ({}));
     const ms = now() - t0;
-    const ok = res.status === EXPECT && (EXPECT === 200 || data.error === 'Incorrect password');
+    const ok = res.status === EXPECT && (EXPECT === 200 || data.error === 'Invalid email or password');
     return { ms, status: res.status, ok, error: ok ? null : `${res.status} ${data.error || ''}`.trim() };
   } catch (e) {
     return { ms: now() - t0, status: 0, ok: false, error: e.message };
@@ -72,7 +72,7 @@ function summary(label, values) {
 }
 
 console.log(`Target: ${BASE}`);
-console.log(`Users: ${USERS} simultaneous logins as ${EMAIL} (${REAL_PASSWORD ? 'real password, expect 200' : 'wrong password, expect 401 "Incorrect password"'})`);
+console.log(`Users: ${USERS} simultaneous logins as ${EMAIL} (${REAL_PASSWORD ? 'real password, expect 200' : 'wrong password, expect 401 "Invalid email or password"'})`);
 console.log(`Limits: p95 <= ${P95_LIMIT} ms, max <= ${MAX_LIMIT} ms, 0 errors (judged on the ${JUDGE} burst)\n`);
 
 // 1. Warm-up so a cold start doesn't distort the burst

@@ -7,14 +7,27 @@ import { GoogleGenerativeAI } from '@google/generative-ai';
 // 1. Initialize Gemini
 const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY || '');
 
+// Each message is sent to Gemini twice, so cap its size.
+const MAX_MESSAGE_LENGTH = 1000;
+
 export async function POST(request: Request) {
   try {
-    const { message } = await request.json();
-
-    // 2. Check Authentication
+    // 2. Check Authentication: signed-in users only, so outsiders can't run
+    //    up the Gemini bill through this endpoint.
     const cookieStore = await cookies();
     const sessionData = await verifiedSessionJson(cookieStore.get(SESSION_COOKIE)?.value);
-    const user = sessionData ? JSON.parse(sessionData) : null;
+    if (!sessionData) {
+      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+    }
+    const user = JSON.parse(sessionData);
+
+    const { message } = await request.json();
+    if (typeof message !== 'string' || !message.trim()) {
+      return NextResponse.json({ error: 'Message is required' }, { status: 400 });
+    }
+    if (message.length > MAX_MESSAGE_LENGTH) {
+      return NextResponse.json({ error: `Message is too long (max ${MAX_MESSAGE_LENGTH} characters)` }, { status: 400 });
+    }
 
     // Use standard model (gemini-1.5-flash is current standard for speed)
     const model = genAI.getGenerativeModel({ model: "gemini-2.5-flash" });

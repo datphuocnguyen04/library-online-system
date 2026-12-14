@@ -44,7 +44,7 @@ export default function AIChatWidget() {
       
       const botMsg: Message = { 
         id: Date.now() + 1, 
-        text: data.reply || "Sorry, I'm having trouble connecting.", 
+        text: data.reply || data.error || "Sorry, I'm having trouble connecting.",
         sender: 'bot', 
         timestamp: new Date() 
       };
@@ -125,6 +125,7 @@ export default function AIChatWidget() {
               placeholder="Ask about books, loans..." 
               className="flex-1 bg-gray-100 border-none rounded-xl px-4 py-2 text-sm focus:ring-2 focus:ring-[#8A2432]/50 outline-none"
               value={input}
+              maxLength={1000}
               onChange={(e) => setInput(e.target.value)}
             />
             <button 
